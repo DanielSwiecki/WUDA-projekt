@@ -3,7 +3,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [ci/test-actions] # Change if your default branch is named differently
+    branches: [ci/prod] # Change if your default branch is named differently
     tags: ["v*"]
 
 permissions:
