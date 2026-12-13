@@ -38,9 +38,11 @@ Zatrzymanie usług: `docker compose --env-file docker/.env -f docker/docker-comp
 
 ## Wdrożenie na k3s
 
+### Instalacja przy pomocy własnej VM:
 Potrzebne są: maszyna Ubuntu osiągalna przez SSH, klucz SSH z dostępem `sudo` bez hasła, Terraform, kubectl, Helm oraz Docker. Na firewallu maszyny udostępnij SSH (22) z komputera wdrożeniowego i API k3s (6443) tylko temu komputerowi. Terraform nie tworzy maszyny wirtualnej.
 
 1. Skopiuj `infra/terraform/k3s/terraform.tfvars.example` do `terraform.tfvars`. Ustaw adres VM w `host`; w razie potrzeby zmień użytkownika i ścieżkę klucza.
+	- Przenieś do VM pliki wuda-k3s-install wuda-k3s-kubeconfig oraz nadaj im uprawnienia wykonywania. Upewnij się że posiadają prawidłowe zakończenia linii LF
 2. Uruchom instalację klastra:
 
 	```powershell
@@ -52,6 +54,40 @@ Potrzebne są: maszyna Ubuntu osiągalna przez SSH, klucz SSH z dostępem `sudo`
 	```
 
 	Kubeconfig zostanie zapisany domyślnie w `~/.kube/k3s-wuda.yaml`. Zawiera dane dostępowe do klastra: nie publikuj go ani nie commituj.
+
+3. Zbuduj i opublikuj obraz w dostępnym rejestrze. Wartości przykładowe poniżej zastąp nazwą własnego repozytorium GHCR:
+
+	```powershell
+	docker build -f docker/Dockerfile -t ghcr.io/OWNER/wuda:0.1.0 app
+	docker push ghcr.io/OWNER/wuda:0.1.0
+	```
+
+	Dla prywatnego rejestru skonfiguruj `imagePullSecrets` w chartcie.
+
+4. Skopiuj `infra/terraform/platform/terraform.tfvars.example` do `terraform.tfvars`; ustaw `image_repository`, `image_tag` oraz `ingress_host`. Następnie:
+
+	```powershell
+	cd ../platform
+	terraform init
+	terraform validate
+	terraform plan
+	terraform apply
+	```
+
+5. Skieruj DNS lub lokalny wpis hosts dla `ingress_host` na adres VM i otwórz `http://<ingress_host>/polls/`.
+
+Usunięcie zasobów platformy: `terraform destroy` w `platform/`. Usunięcie klastra: osobno w `k3s/`; trwałe dane bazy usuń tylko świadomie. Stan Terraforma może zawierać poufne dane, więc pliki stanu pozostają lokalne i nie powinny trafiać do repozytorium.
+
+### Instalacja przy pomocy multipass
+Potrzebne są: Multipass z HCL, Terraform, kubectl, Helm oraz Docker.
+1. Skopiuj `infra/terraform/k3s/terraform.tfvars.example` do `terraform.tfvars`.
+
+2. Uruchom utworzenie vm i instalację klastra:
+	cd infra/terraform/vm
+	terraform init
+	terraform validate
+	terraform plan
+	terraform apply
 
 3. Zbuduj i opublikuj obraz w dostępnym rejestrze. Wartości przykładowe poniżej zastąp nazwą własnego repozytorium GHCR:
 
