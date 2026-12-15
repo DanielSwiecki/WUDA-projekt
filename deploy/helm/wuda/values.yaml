@@ -32,7 +32,7 @@ database:
 
 postgresql:
   enabled: true
-  image: postgres:16-alpine
+  image: postgres:16
   persistence:
     size: 2Gi
     storageClass: ""
