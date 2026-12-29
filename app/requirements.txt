@@ -2,3 +2,10 @@ Django>=5.2,<5.3
 gunicorn>=23.0,<24
 psycopg[binary]>=3.2,<4
 whitenoise>=6.7,<7
+
+# OpenTelemetry
+opentelemetry-sdk>=1.26,<2
+opentelemetry-exporter-otlp>=1.26,<2
+opentelemetry-instrumentation-django>=0.47b,<1
+opentelemetry-instrumentation-psycopg>=0.47b,<1
+opentelemetry-instrumentation-logging>=0.47b,<1

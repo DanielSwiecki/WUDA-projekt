@@ -33,7 +33,11 @@ services:
   web:
     build: *build
     image: ${IMAGE:-wuda:local}
-    environment: *app-env
+    environment:
+      <<: *app-env
+      OTEL_SERVICE_NAME: polls
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://host.docker.internal:4317
+      OTEL_SEMCONV_STABILITY_OPT_IN: http
     ports:
       - "8000:8000"
     depends_on:
@@ -44,6 +48,8 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
 
 volumes:
   pgdata:
